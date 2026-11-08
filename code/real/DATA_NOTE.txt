@@ -1,0 +1,4 @@
+Datasets are not bundled. Run `python fetch_data.py` to download them into data/:
+  - Banking77: PolyAI-LDN/task-specific-datasets (GitHub)
+  - AG News:   CSV copy in mhjabreel/CharCnn_Keras (GitHub)
+Both downloads are pinned to fixed commits and verified against SHA-256 sums.

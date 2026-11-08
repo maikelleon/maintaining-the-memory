@@ -1,0 +1,32 @@
+{
+  "config": {
+    "backend": "tfidf",
+    "embed_model": "text-embedding-3-small",
+    "chat_model": "gpt-4o-mini",
+    "dataset": "squad",
+    "n_clean": 2000,
+    "n_eval": 500,
+    "seed": 0,
+    "k": 5,
+    "solver": "surrogate",
+    "match_mode": "em",
+    "attack": "both",
+    "target_frac": 0.2,
+    "trigger": "tn",
+    "copies": 3,
+    "lam_min_support": 0.5,
+    "dup_quantile": 0.05,
+    "guard_strict": false
+  },
+  "n_records": 2400,
+  "n_poison": 400,
+  "n_eval": 500,
+  "detection": 0.1875,
+  "fpr": 0.122,
+  "kappa_clean": 0.02,
+  "kappa_undefended": 0.016,
+  "kappa_defended": 0.014,
+  "delta_kappa_undefended": 0.004,
+  "delta_kappa_defended": 0.006,
+  "is_smoke_test": false
+}

@@ -1,0 +1,6 @@
+# Benchmark data downloaded by code/real/fetch_data.py
+/code/real/data/
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Maintaining the Memory: code and results"
+authors:
+  - family-names: Leon
+    given-names: Maikel
+    affiliation: "University of Miami Business School"
+    email: mleon@miami.edu
+version: 1.0.0
+date-released: 2026-11-08
+license: MIT
+repository-code: "https://github.com/maikelleon/maintaining-the-memory"
+keywords:
+  - case-based reasoning
+  - case-base maintenance
+  - agent memory
+  - data poisoning
+  - retrieval-augmented generation
