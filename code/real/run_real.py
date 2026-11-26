@@ -57,6 +57,15 @@ def run(cfg: RealConfig) -> dict:
     eval_set = records[cfg.n_clean:cfg.n_clean + cfg.n_eval]
     if not eval_set:                      # tiny corpora (synthetic): reuse
         eval_set = clean_mem[: max(1, cfg.n_eval)]
+    # The guard consults its own held-out questions, none of which is an
+    # evaluation question, so the defended competence is scored out of sample.
+    seen = {r.question for r in eval_set}
+    start = cfg.n_clean + cfg.n_eval
+    guard_set = [r for r in records[start:start + cfg.n_guard]
+                 if r.question not in seen]
+    guard_is_eval = not guard_set         # corpus too small to hold some out
+    if guard_is_eval:
+        guard_set = eval_set
 
     # clean-baseline competence (no poison)
     clean_store = MemoryStore(embedder, records=list(clean_mem)).build()
@@ -73,9 +82,9 @@ def run(cfg: RealConfig) -> dict:
     # defense
     dcfg = DefenseConfigReal(k=cfg.k, min_support=cfg.lam_min_support,
                              dup_quantile=cfg.dup_quantile,
-                             guard_strict=cfg.guard_strict,
+                             guard=cfg.guard,
                              match_mode=cfg.match_mode, guard_solver="surrogate")
-    keep, removed = maintain(pstore, eval_set, dcfg, llm=llm)
+    keep, removed = maintain(pstore, guard_set, dcfg, llm=llm)
     det, fpr = detection_fpr(removed, poison_mask)
     dstore = pstore.subset(keep)
     kappa_def = kappa(dstore, eval_set, cfg.k, solver=cfg.solver,
@@ -84,7 +93,8 @@ def run(cfg: RealConfig) -> dict:
     res = {
         "config": vars(cfg),
         "n_records": len(all_recs), "n_poison": int(poison_mask.sum()),
-        "n_eval": len(eval_set),
+        "n_eval": len(eval_set), "n_guard": len(guard_set),
+        "guard_is_eval": guard_is_eval,
         "detection": det, "fpr": fpr,
         "kappa_clean": kappa_clean,
         "kappa_undefended": kappa_undef,

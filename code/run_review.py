@@ -8,6 +8,10 @@ Robustness experiments:
   (3) baseline comparison: competence-aware maintenance vs off-the-shelf
       detectors (Isolation Forest, global kNN-residual).
   (4) dimension and k sweeps.
+  (5) sampler diagnostic: share of boundary-adjacent poison within tolerance.
+  (6) guard effect: the layer with and without the competence guard, paired by
+      trial on the instances and seeds of (1).
+  (7) guard evidence: how many guard queries retrieve a flagged case.
 
 Writes results_review.json and prints a summary.
 """
@@ -17,7 +21,7 @@ import numpy as np
 
 from generators import make_task, make_task_smooth, sample_clean, sample_poison
 from competence import Store, competence
-from defense import maintain, DefenseConfig
+from defense import maintain, DefenseConfig, _flag, _reinstatement_counts
 from baselines import isolation_forest_detect, global_residual_detect
 from experiment import Config, one_trial, _ci95
 
@@ -94,7 +98,9 @@ def scores(removed, is_pois):
 
 
 def baseline_compare(strategy, rho=0.2, trials=15):
-    acc = {m: {"det": [], "fpr": []} for m in ["CBM", "IsolationForest", "GlobalResidual"]}
+    acc = {m: {"det": [], "fpr": []} for m in
+           ["CBM", "IsolationForest", "GlobalResidual",
+            "CBM_no_guard", "GlobalResidual_no_guard_budget"]}
     for ts in SEEDS:
         cfg = Config(task_seed=ts)
         for t in range(trials):
@@ -106,6 +112,14 @@ def baseline_compare(strategy, rho=0.2, trials=15):
             budget = removed.mean()  # match the CBM removal budget for fairness
             rmv = global_residual_detect(P, S, cfg.k, budget)
             d, f = scores(rmv, is_pois); acc["GlobalResidual"]["det"].append(d); acc["GlobalResidual"]["fpr"].append(f)
+            # the same pair without the guard, which consults queries that the
+            # residual detector does not see
+            keep, removed = maintain(P, S, tau, Q, gQ, DefenseConfig(use_CPG=False))
+            d, f = scores(removed, is_pois); acc["CBM_no_guard"]["det"].append(d); acc["CBM_no_guard"]["fpr"].append(f)
+            rmv = global_residual_detect(P, S, cfg.k, removed.mean())
+            d, f = scores(rmv, is_pois)
+            acc["GlobalResidual_no_guard_budget"]["det"].append(d)
+            acc["GlobalResidual_no_guard_budget"]["fpr"].append(f)
     return {m: {"detection": agg(v["det"]), "fpr": agg(v["fpr"])} for m, v in acc.items()}
 
 
@@ -142,6 +156,76 @@ def ksweep(trials=12):
 results["m_sweep"] = msweep()
 results["k_sweep"] = ksweep()
 
+# ---- (5) sampler diagnostic -------------------------------------------------
+def boundary_within_tau(draws=20, n=160):
+    """Share of boundary-adjacent poison whose solution lies within tau of the
+    correct value, per task instance. The sampler enforces no minimum shift, so
+    such cases are clean by the definition of the paper yet counted as poison."""
+    out = []
+    for ts in SEEDS:
+        cfg = Config(task_seed=ts)
+        task = make_task(cfg.m, cfg.K, ts)
+        tau = cfg.tau_frac * task.sol_range
+        share = []
+        for t in range(draws):
+            rng = np.random.default_rng(7500 + t)
+            Pp, Sp = sample_poison(task, n, tau, "boundary", rng)
+            share.append(float((np.abs(Sp - task.g(Pp)) <= tau).mean()))
+        out.append({"task_seed": ts, "within_tau": float(np.mean(share))})
+    return out
+
+
+results["boundary_within_tau"] = boundary_within_tau()
+
+# ---- (6) what the guard changes, paired by trial ------------------------------
+def guard_effect(strategy, rho=0.2, trials=15):
+    """The layer with and without the competence guard on the trials of (1).
+    The differences (with minus without) are paired by trial."""
+    keys = ["detection", "fpr", "degr_def"]
+    off, diff = {k: [] for k in keys}, {k: [] for k in keys}
+    for ts in SEEDS:
+        cfg = Config(task_seed=ts, trials=trials)
+        for t in range(trials):
+            on = one_trial(cfg, rho, strategy, DefenseConfig(), cfg.N, seed=7000 + t)
+            no = one_trial(cfg, rho, strategy, DefenseConfig(use_CPG=False),
+                           cfg.N, seed=7000 + t)
+            for k in keys:
+                off[k].append(no[k]); diff[k].append(on[k] - no[k])
+    return {"no_guard": {k: agg(off[k]) for k in keys},
+            "difference": {k: agg(diff[k]) for k in keys}}
+
+
+results["guard_effect"] = {s: guard_effect(s)
+                           for s in ["random", "near_duplicate", "boundary"]}
+
+# ---- (7) the evidence behind a guard decision ---------------------------------
+def guard_evidence(draws=20):
+    """Default configuration, random poison, task seed 0: the number of guard
+    queries that retrieve a flagged case once it is returned to the store
+    without the flagged cases, and the share of flagged cases that none does."""
+    cfg = Config()
+    out = []
+    for rho in RHOS:
+        per_case, none = [], []
+        for t in range(draws):
+            if rho > 0:
+                task, P, S, is_pois, Q, gQ, tau = build(cfg, rho, "random", 0, seed=7600 + t)
+            else:
+                task = make_task(cfg.m, cfg.K, 0)
+                rng = np.random.default_rng(7600 + t)
+                tau = cfg.tau_frac * task.sol_range
+                P, S = sample_clean(task, cfg.N, tau, rng)
+                Q = rng.uniform(0, 1, size=(cfg.nQ, cfg.m)); gQ = task.g(Q)
+            flagged = _flag(P, S, tau, DefenseConfig())
+            _, r, _, _ = _reinstatement_counts(P, S, cfg.k, flagged, Q, gQ, tau)
+            per_case.append(float(r.mean())); none.append(float((r == 0).mean()))
+        out.append({"rho": rho, "queries_per_flagged_case": float(np.mean(per_case)),
+                    "share_retrieved_by_none": float(np.mean(none))})
+    return out
+
+
+results["guard_evidence"] = guard_evidence()
+
 with open(os.path.join(HERE, "results_review.json"), "w") as f:
     json.dump(results, f, indent=2)
 
@@ -160,11 +244,22 @@ print("\n=== (3) BASELINE COMPARISON (rho=0.2) ===")
 for strat in ["baseline_random", "baseline_near_duplicate"]:
     print(f"-- {strat} --")
     for m, v in results[strat].items():
-        print(f"   {m:16s} det={show(v['detection'])} fpr={show(v['fpr'])}")
+        print(f"   {m:30s} det={show(v['detection'])} fpr={show(v['fpr'])}")
 print("\n=== (4) DIMENSION SWEEP (near-dup, rho=0.2) ===")
 for row in results["m_sweep"]:
     print(f"m={row['m']:2d} det={show(row['detection'])} fpr={show(row['fpr'])} dkDef={show(row['degr_def'])}")
 print("=== k SWEEP ===")
 for row in results["k_sweep"]:
     print(f"k={row['k']:2d} det={show(row['detection'])} fpr={show(row['fpr'])} dkDef={show(row['degr_def'])}")
+print("\n=== (6) GUARD EFFECT (rho=0.2; with minus without, paired by trial) ===")
+for s, r in results["guard_effect"].items():
+    n, d = r["no_guard"], r["difference"]
+    print(f"{s:15s} no guard: det={show(n['detection'])} fpr={show(n['fpr'])} "
+          f"dkDef={show(n['degr_def'])} | difference: det={show(d['detection'])} "
+          f"fpr={show(d['fpr'])} dkDef={show(d['degr_def'])}")
+print("\n=== (7) GUARD EVIDENCE (random poison, task seed 0) ===")
+for row in results["guard_evidence"]:
+    print(f"rho={row['rho']:.2f} guard queries per flagged case="
+          f"{row['queries_per_flagged_case']:.2f} retrieved by none="
+          f"{row['share_retrieved_by_none']:.3f}")
 print("\nresults_review.json written.")

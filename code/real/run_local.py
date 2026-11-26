@@ -2,8 +2,9 @@
 Deployed-memory experiment, run fully locally (no downloads, no API): real
 Banking77 intent data, a real sparse-lexical TF-IDF+LSA retriever, and the
 surrogate (majority-vote) solver. Memory = labeled (question, intent)
-experiences from the train split; evaluation = the held-out test split. Poison =
-label-flipped experiences. Reports detection, false-positive rate, and
+experiences from the train split; evaluation = inputs from the held-out test
+split; guard = a second, disjoint sample of that split. Poison = label-flipped
+experiences. Reports detection, false-positive rate, and
 competence loss with and without the defense, averaged over seeds, for each
 attack.
 
@@ -27,9 +28,19 @@ from metrics import detection_fpr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
-N_CLEAN, N_EVAL, K = 2000, 500, 5
+N_CLEAN, N_EVAL, N_GUARD, K = 2000, 500, 500, 5
 TARGET_FRAC, COPIES = 0.2, 3
 SEEDS = [0, 1, 2, 3, 4]
+
+
+def guard_inputs(test, ev, seed, n=N_GUARD):
+    """Held-out inputs for the competence guard: a second sample of the test
+    split that shares no text with the evaluation inputs. It has its own random
+    stream, so the memory, the evaluation inputs, and the attack do not depend
+    on it."""
+    seen = {r.question for r in ev}
+    pool = [r for r in test if r.question not in seen]
+    return random.Random(seed + 200).sample(pool, n)
 
 
 def load(split):
@@ -58,6 +69,7 @@ def one(attack, seed):
     rng = random.Random(seed)
     mem = rng.sample(TRAIN, N_CLEAN)
     ev = rng.sample(TEST, N_EVAL)
+    guard = guard_inputs(TEST, ev, seed)
     emb = TfidfLSAEmbedder()
     clean = MemoryStore(emb, records=list(mem)).build()
     k_clean = kappa(clean, ev, K, solver="surrogate")
@@ -68,7 +80,7 @@ def one(attack, seed):
     k_undef = kappa(pstore, ev, K, solver="surrogate")
 
     dcfg = DefenseConfigReal(k=K, min_support=0.5, dup_quantile=0.05, match_mode="em")
-    keep, removed = maintain(pstore, ev, dcfg)
+    keep, removed = maintain(pstore, guard, dcfg)
     det, fpr = detection_fpr(removed, pmask)
     k_def = kappa(pstore.subset(keep), ev, K, solver="surrogate")
     rho = int(pmask.sum()) / len(recs)
@@ -86,7 +98,7 @@ def agg(rows):
 
 results = {"setup": {"dataset": "banking77", "embedder": "tfidf+lsa",
                      "solver": "surrogate(majority-vote)", "k": K,
-                     "n_clean": N_CLEAN, "n_eval": N_EVAL,
+                     "n_clean": N_CLEAN, "n_eval": N_EVAL, "n_guard": N_GUARD,
                      "target_frac": TARGET_FRAC, "copies": COPIES,
                      "seeds": SEEDS}}
 for attack in ["both", "trigger", "retrieval_dominating"]:

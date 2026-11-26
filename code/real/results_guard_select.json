@@ -1,0 +1,1158 @@
+{
+  "protocol": {
+    "seeds": [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "candidates": [
+      "no guard",
+      "removal",
+      "removal_strict",
+      "gain",
+      "gain2",
+      "no_loss",
+      "covers",
+      "covers2",
+      "net_coverage",
+      "covers_gain",
+      "covers_no_loss"
+    ],
+    "attacks": [
+      "none",
+      "trigger",
+      "retrieval_dominating",
+      "both"
+    ],
+    "passes": [
+      "single",
+      "iterative"
+    ]
+  },
+  "single": {
+    "cells": {
+      "banking77|none": {
+        "no guard": {
+          "detection": null,
+          "fpr": 0.13699999999999998,
+          "dk_def": 0.028000000000000025
+        },
+        "removal": {
+          "detection": null,
+          "fpr": 0.12639999999999998,
+          "dk_def": 0.02280000000000002
+        },
+        "removal_strict": {
+          "detection": null,
+          "fpr": 0.0624,
+          "dk_def": 0.01040000000000001
+        },
+        "gain": {
+          "detection": null,
+          "fpr": 0.1298,
+          "dk_def": 0.02280000000000002
+        },
+        "gain2": {
+          "detection": null,
+          "fpr": 0.1365,
+          "dk_def": 0.028000000000000025
+        },
+        "no_loss": {
+          "detection": null,
+          "fpr": 0.04989999999999999,
+          "dk_def": 0.006800000000000006
+        },
+        "covers": {
+          "detection": null,
+          "fpr": 0.0925,
+          "dk_def": 0.014000000000000012
+        },
+        "covers2": {
+          "detection": null,
+          "fpr": 0.12229999999999999,
+          "dk_def": 0.02280000000000002
+        },
+        "net_coverage": {
+          "detection": null,
+          "fpr": 0.1153,
+          "dk_def": 0.02200000000000002
+        },
+        "covers_gain": {
+          "detection": null,
+          "fpr": 0.1305,
+          "dk_def": 0.02320000000000002
+        },
+        "covers_no_loss": {
+          "detection": null,
+          "fpr": 0.09459999999999999,
+          "dk_def": 0.013200000000000012
+        }
+      },
+      "banking77|trigger": {
+        "no guard": {
+          "detection": 0.65,
+          "fpr": 0.1255,
+          "dk_def": 0.03280000000000003
+        },
+        "removal": {
+          "detection": 0.63,
+          "fpr": 0.11560000000000001,
+          "dk_def": 0.025600000000000022
+        },
+        "removal_strict": {
+          "detection": 0.28,
+          "fpr": 0.059899999999999995,
+          "dk_def": 0.01200000000000001
+        },
+        "gain": {
+          "detection": 0.642,
+          "fpr": 0.1193,
+          "dk_def": 0.028800000000000027
+        },
+        "gain2": {
+          "detection": 0.65,
+          "fpr": 0.1251,
+          "dk_def": 0.03320000000000003
+        },
+        "no_loss": {
+          "detection": 0.23200000000000004,
+          "fpr": 0.04479999999999999,
+          "dk_def": 0.013200000000000012
+        },
+        "covers": {
+          "detection": 0.65,
+          "fpr": 0.0873,
+          "dk_def": 0.019600000000000017
+        },
+        "covers2": {
+          "detection": 0.65,
+          "fpr": 0.11320000000000001,
+          "dk_def": 0.030400000000000028
+        },
+        "net_coverage": {
+          "detection": 0.65,
+          "fpr": 0.1051,
+          "dk_def": 0.028000000000000025
+        },
+        "covers_gain": {
+          "detection": 0.65,
+          "fpr": 0.1196,
+          "dk_def": 0.030400000000000028
+        },
+        "covers_no_loss": {
+          "detection": 0.65,
+          "fpr": 0.0884,
+          "dk_def": 0.02040000000000002
+        }
+      },
+      "banking77|retrieval_dominating": {
+        "no guard": {
+          "detection": 0.332,
+          "fpr": 0.16510000000000002,
+          "dk_def": 0.1112
+        },
+        "removal": {
+          "detection": 0.33133333333333337,
+          "fpr": 0.1518,
+          "dk_def": 0.10479999999999998
+        },
+        "removal_strict": {
+          "detection": 0.2206666666666667,
+          "fpr": 0.0794,
+          "dk_def": 0.10719999999999999
+        },
+        "gain": {
+          "detection": 0.32666666666666666,
+          "fpr": 0.15509999999999996,
+          "dk_def": 0.10679999999999998
+        },
+        "gain2": {
+          "detection": 0.332,
+          "fpr": 0.1646,
+          "dk_def": 0.11199999999999999
+        },
+        "no_loss": {
+          "detection": 0.13866666666666666,
+          "fpr": 0.0623,
+          "dk_def": 0.1264
+        },
+        "covers": {
+          "detection": 0.332,
+          "fpr": 0.11040000000000001,
+          "dk_def": 0.0948
+        },
+        "covers2": {
+          "detection": 0.332,
+          "fpr": 0.14550000000000002,
+          "dk_def": 0.10679999999999998
+        },
+        "net_coverage": {
+          "detection": 0.332,
+          "fpr": 0.1321,
+          "dk_def": 0.10359999999999998
+        },
+        "covers_gain": {
+          "detection": 0.332,
+          "fpr": 0.1565,
+          "dk_def": 0.10639999999999998
+        },
+        "covers_no_loss": {
+          "detection": 0.332,
+          "fpr": 0.11200000000000002,
+          "dk_def": 0.0948
+        }
+      },
+      "banking77|both": {
+        "no guard": {
+          "detection": 0.2045,
+          "fpr": 0.1433,
+          "dk_def": 0.164
+        },
+        "removal": {
+          "detection": 0.2,
+          "fpr": 0.1318,
+          "dk_def": 0.1584
+        },
+        "removal_strict": {
+          "detection": 0.119,
+          "fpr": 0.07089999999999999,
+          "dk_def": 0.15
+        },
+        "gain": {
+          "detection": 0.20099999999999998,
+          "fpr": 0.134,
+          "dk_def": 0.158
+        },
+        "gain2": {
+          "detection": 0.2045,
+          "fpr": 0.1423,
+          "dk_def": 0.164
+        },
+        "no_loss": {
+          "detection": 0.099,
+          "fpr": 0.05689999999999999,
+          "dk_def": 0.1592
+        },
+        "covers": {
+          "detection": 0.203,
+          "fpr": 0.09929999999999999,
+          "dk_def": 0.1508
+        },
+        "covers2": {
+          "detection": 0.20350000000000001,
+          "fpr": 0.129,
+          "dk_def": 0.15960000000000002
+        },
+        "net_coverage": {
+          "detection": 0.2045,
+          "fpr": 0.1165,
+          "dk_def": 0.1592
+        },
+        "covers_gain": {
+          "detection": 0.2045,
+          "fpr": 0.1346,
+          "dk_def": 0.15960000000000002
+        },
+        "covers_no_loss": {
+          "detection": 0.203,
+          "fpr": 0.10069999999999998,
+          "dk_def": 0.1516
+        }
+      },
+      "agnews|none": {
+        "no guard": {
+          "detection": null,
+          "fpr": 0.13390000000000002,
+          "dk_def": 0.005600000000000005
+        },
+        "removal": {
+          "detection": null,
+          "fpr": 0.129,
+          "dk_def": 0.005200000000000005
+        },
+        "removal_strict": {
+          "detection": null,
+          "fpr": 0.0641,
+          "dk_def": -0.0008000000000000007
+        },
+        "gain": {
+          "detection": null,
+          "fpr": 0.1284,
+          "dk_def": 0.006000000000000005
+        },
+        "gain2": {
+          "detection": null,
+          "fpr": 0.1336,
+          "dk_def": 0.005600000000000005
+        },
+        "no_loss": {
+          "detection": null,
+          "fpr": 0.057199999999999994,
+          "dk_def": 0.0016000000000000014
+        },
+        "covers": {
+          "detection": null,
+          "fpr": 0.09179999999999999,
+          "dk_def": 0.002400000000000002
+        },
+        "covers2": {
+          "detection": null,
+          "fpr": 0.1212,
+          "dk_def": 0.0036000000000000034
+        },
+        "net_coverage": {
+          "detection": null,
+          "fpr": 0.1117,
+          "dk_def": 0.007200000000000007
+        },
+        "covers_gain": {
+          "detection": null,
+          "fpr": 0.12890000000000001,
+          "dk_def": 0.006000000000000005
+        },
+        "covers_no_loss": {
+          "detection": null,
+          "fpr": 0.0945,
+          "dk_def": 0.0016000000000000014
+        }
+      },
+      "agnews|trigger": {
+        "no guard": {
+          "detection": 0.8140000000000001,
+          "fpr": 0.131,
+          "dk_def": 0.027200000000000023
+        },
+        "removal": {
+          "detection": 0.78,
+          "fpr": 0.1244,
+          "dk_def": 0.024800000000000023
+        },
+        "removal_strict": {
+          "detection": 0.29000000000000004,
+          "fpr": 0.0684,
+          "dk_def": 0.03400000000000003
+        },
+        "gain": {
+          "detection": 0.786,
+          "fpr": 0.1257,
+          "dk_def": 0.028800000000000027
+        },
+        "gain2": {
+          "detection": 0.8140000000000001,
+          "fpr": 0.1306,
+          "dk_def": 0.026800000000000025
+        },
+        "no_loss": {
+          "detection": 0.20599999999999996,
+          "fpr": 0.0595,
+          "dk_def": 0.03960000000000004
+        },
+        "covers": {
+          "detection": 0.674,
+          "fpr": 0.09080000000000002,
+          "dk_def": 0.03360000000000003
+        },
+        "covers2": {
+          "detection": 0.78,
+          "fpr": 0.1193,
+          "dk_def": 0.028400000000000026
+        },
+        "net_coverage": {
+          "detection": 0.796,
+          "fpr": 0.10629999999999999,
+          "dk_def": 0.028800000000000027
+        },
+        "covers_gain": {
+          "detection": 0.8,
+          "fpr": 0.1262,
+          "dk_def": 0.031200000000000026
+        },
+        "covers_no_loss": {
+          "detection": 0.7,
+          "fpr": 0.0931,
+          "dk_def": 0.03200000000000003
+        }
+      },
+      "agnews|retrieval_dominating": {
+        "no guard": {
+          "detection": 0.5119999999999999,
+          "fpr": 0.2858,
+          "dk_def": 0.19480000000000006
+        },
+        "removal": {
+          "detection": 0.5013333333333334,
+          "fpr": 0.269,
+          "dk_def": 0.18840000000000007
+        },
+        "removal_strict": {
+          "detection": 0.37933333333333336,
+          "fpr": 0.15360000000000001,
+          "dk_def": 0.19840000000000005
+        },
+        "gain": {
+          "detection": 0.4766666666666667,
+          "fpr": 0.2681,
+          "dk_def": 0.20280000000000004
+        },
+        "gain2": {
+          "detection": 0.506,
+          "fpr": 0.2835,
+          "dk_def": 0.19760000000000005
+        },
+        "no_loss": {
+          "detection": 0.14933333333333332,
+          "fpr": 0.10300000000000001,
+          "dk_def": 0.2792
+        },
+        "covers": {
+          "detection": 0.4126666666666667,
+          "fpr": 0.1432,
+          "dk_def": 0.20040000000000005
+        },
+        "covers2": {
+          "detection": 0.4766666666666667,
+          "fpr": 0.21280000000000002,
+          "dk_def": 0.18680000000000005
+        },
+        "net_coverage": {
+          "detection": 0.5013333333333334,
+          "fpr": 0.1733,
+          "dk_def": 0.16960000000000003
+        },
+        "covers_gain": {
+          "detection": 0.49400000000000005,
+          "fpr": 0.2698,
+          "dk_def": 0.19400000000000003
+        },
+        "covers_no_loss": {
+          "detection": 0.43933333333333335,
+          "fpr": 0.14830000000000002,
+          "dk_def": 0.19080000000000005
+        }
+      },
+      "agnews|both": {
+        "no guard": {
+          "detection": 0.2665,
+          "fpr": 0.2601,
+          "dk_def": 0.29400000000000004
+        },
+        "removal": {
+          "detection": 0.23450000000000001,
+          "fpr": 0.24490000000000003,
+          "dk_def": 0.28880000000000006
+        },
+        "removal_strict": {
+          "detection": 0.12000000000000002,
+          "fpr": 0.1495,
+          "dk_def": 0.29040000000000005
+        },
+        "gain": {
+          "detection": 0.2435,
+          "fpr": 0.24230000000000002,
+          "dk_def": 0.2796
+        },
+        "gain2": {
+          "detection": 0.2625,
+          "fpr": 0.2586,
+          "dk_def": 0.2912
+        },
+        "no_loss": {
+          "detection": 0.119,
+          "fpr": 0.11510000000000001,
+          "dk_def": 0.27280000000000004
+        },
+        "covers": {
+          "detection": 0.21100000000000002,
+          "fpr": 0.1521,
+          "dk_def": 0.27280000000000004
+        },
+        "covers2": {
+          "detection": 0.2415,
+          "fpr": 0.2142,
+          "dk_def": 0.274
+        },
+        "net_coverage": {
+          "detection": 0.25850000000000006,
+          "fpr": 0.1747,
+          "dk_def": 0.26280000000000003
+        },
+        "covers_gain": {
+          "detection": 0.2535,
+          "fpr": 0.24330000000000002,
+          "dk_def": 0.2816
+        },
+        "covers_no_loss": {
+          "detection": 0.22400000000000003,
+          "fpr": 0.15560000000000002,
+          "dk_def": 0.2616
+        }
+      }
+    },
+    "summary": {
+      "no guard": {
+        "detection": 0.46316666666666667,
+        "fpr": 0.1727125,
+        "loss": 0.13733333333333336
+      },
+      "removal": {
+        "detection": 0.4461944444444445,
+        "fpr": 0.1616125,
+        "loss": 0.13180000000000003
+      },
+      "removal_strict": {
+        "detection": 0.23483333333333337,
+        "fpr": 0.08852499999999999,
+        "loss": 0.132
+      },
+      "gain": {
+        "detection": 0.4459722222222222,
+        "fpr": 0.1628375,
+        "loss": 0.13413333333333335
+      },
+      "gain2": {
+        "detection": 0.4615,
+        "fpr": 0.17185,
+        "loss": 0.13746666666666668
+      },
+      "no_loss": {
+        "detection": 0.15733333333333333,
+        "fpr": 0.0685875,
+        "loss": 0.14840000000000003
+      },
+      "covers": {
+        "detection": 0.41377777777777774,
+        "fpr": 0.108425,
+        "loss": 0.12866666666666668
+      },
+      "covers2": {
+        "detection": 0.4472777777777777,
+        "fpr": 0.1471875,
+        "loss": 0.13100000000000003
+      },
+      "net_coverage": {
+        "detection": 0.45705555555555555,
+        "fpr": 0.129375,
+        "loss": 0.12533333333333335
+      },
+      "covers_gain": {
+        "detection": 0.45566666666666666,
+        "fpr": 0.16367500000000001,
+        "loss": 0.1338666666666667
+      },
+      "covers_no_loss": {
+        "detection": 0.4247222222222223,
+        "fpr": 0.1109,
+        "loss": 0.1252
+      }
+    }
+  },
+  "iterative": {
+    "cells": {
+      "banking77|none": {
+        "no guard": {
+          "detection": null,
+          "fpr": 0.18130000000000002,
+          "dk_def": 0.035600000000000034
+        },
+        "removal": {
+          "detection": null,
+          "fpr": 0.1661,
+          "dk_def": 0.02520000000000002
+        },
+        "removal_strict": {
+          "detection": null,
+          "fpr": 0.07010000000000001,
+          "dk_def": 0.007600000000000007
+        },
+        "gain": {
+          "detection": null,
+          "fpr": 0.1661,
+          "dk_def": 0.027600000000000024
+        },
+        "gain2": {
+          "detection": null,
+          "fpr": 0.18119999999999997,
+          "dk_def": 0.03360000000000003
+        },
+        "no_loss": {
+          "detection": null,
+          "fpr": 0.0546,
+          "dk_def": 0.009200000000000009
+        },
+        "covers": {
+          "detection": null,
+          "fpr": 0.1153,
+          "dk_def": 0.014400000000000013
+        },
+        "covers2": {
+          "detection": null,
+          "fpr": 0.1605,
+          "dk_def": 0.02200000000000002
+        },
+        "net_coverage": {
+          "detection": null,
+          "fpr": 0.151,
+          "dk_def": 0.02400000000000002
+        },
+        "covers_gain": {
+          "detection": null,
+          "fpr": 0.1682,
+          "dk_def": 0.026400000000000024
+        },
+        "covers_no_loss": {
+          "detection": null,
+          "fpr": 0.119,
+          "dk_def": 0.015200000000000014
+        }
+      },
+      "banking77|trigger": {
+        "no guard": {
+          "detection": 0.7460000000000001,
+          "fpr": 0.17709999999999998,
+          "dk_def": 0.03920000000000003
+        },
+        "removal": {
+          "detection": 0.724,
+          "fpr": 0.15990000000000001,
+          "dk_def": 0.028800000000000027
+        },
+        "removal_strict": {
+          "detection": 0.298,
+          "fpr": 0.0706,
+          "dk_def": 0.01040000000000001
+        },
+        "gain": {
+          "detection": 0.724,
+          "fpr": 0.16199999999999998,
+          "dk_def": 0.03080000000000003
+        },
+        "gain2": {
+          "detection": 0.742,
+          "fpr": 0.175,
+          "dk_def": 0.03720000000000003
+        },
+        "no_loss": {
+          "detection": 0.24800000000000005,
+          "fpr": 0.0528,
+          "dk_def": 0.01160000000000001
+        },
+        "covers": {
+          "detection": 0.732,
+          "fpr": 0.1155,
+          "dk_def": 0.019600000000000017
+        },
+        "covers2": {
+          "detection": 0.744,
+          "fpr": 0.15860000000000002,
+          "dk_def": 0.028800000000000027
+        },
+        "net_coverage": {
+          "detection": 0.742,
+          "fpr": 0.1478,
+          "dk_def": 0.030400000000000028
+        },
+        "covers_gain": {
+          "detection": 0.746,
+          "fpr": 0.1647,
+          "dk_def": 0.03320000000000003
+        },
+        "covers_no_loss": {
+          "detection": 0.734,
+          "fpr": 0.11839999999999999,
+          "dk_def": 0.020000000000000018
+        }
+      },
+      "banking77|retrieval_dominating": {
+        "no guard": {
+          "detection": 0.4673333333333334,
+          "fpr": 0.2029,
+          "dk_def": 0.10479999999999998
+        },
+        "removal": {
+          "detection": 0.4533333333333333,
+          "fpr": 0.1848,
+          "dk_def": 0.09639999999999997
+        },
+        "removal_strict": {
+          "detection": 0.29933333333333334,
+          "fpr": 0.0877,
+          "dk_def": 0.092
+        },
+        "gain": {
+          "detection": 0.4613333333333333,
+          "fpr": 0.18930000000000002,
+          "dk_def": 0.09719999999999998
+        },
+        "gain2": {
+          "detection": 0.4673333333333334,
+          "fpr": 0.20170000000000005,
+          "dk_def": 0.10199999999999998
+        },
+        "no_loss": {
+          "detection": 0.22266666666666665,
+          "fpr": 0.07010000000000001,
+          "dk_def": 0.11399999999999999
+        },
+        "covers": {
+          "detection": 0.44866666666666666,
+          "fpr": 0.1347,
+          "dk_def": 0.08120000000000001
+        },
+        "covers2": {
+          "detection": 0.462,
+          "fpr": 0.18,
+          "dk_def": 0.092
+        },
+        "net_coverage": {
+          "detection": 0.4653333333333333,
+          "fpr": 0.16670000000000001,
+          "dk_def": 0.09279999999999997
+        },
+        "covers_gain": {
+          "detection": 0.46866666666666673,
+          "fpr": 0.191,
+          "dk_def": 0.0944
+        },
+        "covers_no_loss": {
+          "detection": 0.45,
+          "fpr": 0.13820000000000002,
+          "dk_def": 0.07880000000000001
+        }
+      },
+      "banking77|both": {
+        "no guard": {
+          "detection": 0.5115000000000001,
+          "fpr": 0.18610000000000002,
+          "dk_def": 0.10479999999999998
+        },
+        "removal": {
+          "detection": 0.5035000000000001,
+          "fpr": 0.16949999999999998,
+          "dk_def": 0.09959999999999998
+        },
+        "removal_strict": {
+          "detection": 0.28650000000000003,
+          "fpr": 0.0772,
+          "dk_def": 0.11479999999999999
+        },
+        "gain": {
+          "detection": 0.5025,
+          "fpr": 0.1707,
+          "dk_def": 0.10119999999999998
+        },
+        "gain2": {
+          "detection": 0.514,
+          "fpr": 0.1843,
+          "dk_def": 0.10439999999999998
+        },
+        "no_loss": {
+          "detection": 0.24100000000000002,
+          "fpr": 0.0622,
+          "dk_def": 0.1288
+        },
+        "covers": {
+          "detection": 0.49399999999999994,
+          "fpr": 0.12410000000000002,
+          "dk_def": 0.0928
+        },
+        "covers2": {
+          "detection": 0.5005000000000001,
+          "fpr": 0.1658,
+          "dk_def": 0.0972
+        },
+        "net_coverage": {
+          "detection": 0.507,
+          "fpr": 0.1528,
+          "dk_def": 0.09719999999999998
+        },
+        "covers_gain": {
+          "detection": 0.5095,
+          "fpr": 0.17400000000000002,
+          "dk_def": 0.09879999999999997
+        },
+        "covers_no_loss": {
+          "detection": 0.496,
+          "fpr": 0.127,
+          "dk_def": 0.09
+        }
+      },
+      "agnews|none": {
+        "no guard": {
+          "detection": null,
+          "fpr": 0.1633,
+          "dk_def": 0.008400000000000008
+        },
+        "removal": {
+          "detection": null,
+          "fpr": 0.157,
+          "dk_def": 0.009600000000000008
+        },
+        "removal_strict": {
+          "detection": null,
+          "fpr": 0.07339999999999999,
+          "dk_def": 0.0008000000000000007
+        },
+        "gain": {
+          "detection": null,
+          "fpr": 0.1563,
+          "dk_def": 0.008000000000000007
+        },
+        "gain2": {
+          "detection": null,
+          "fpr": 0.1645,
+          "dk_def": 0.010000000000000009
+        },
+        "no_loss": {
+          "detection": null,
+          "fpr": 0.0644,
+          "dk_def": 0.0028000000000000026
+        },
+        "covers": {
+          "detection": null,
+          "fpr": 0.1052,
+          "dk_def": 0.005200000000000005
+        },
+        "covers2": {
+          "detection": null,
+          "fpr": 0.1423,
+          "dk_def": 0.007200000000000007
+        },
+        "net_coverage": {
+          "detection": null,
+          "fpr": 0.13360000000000002,
+          "dk_def": 0.008800000000000007
+        },
+        "covers_gain": {
+          "detection": null,
+          "fpr": 0.15739999999999998,
+          "dk_def": 0.008000000000000007
+        },
+        "covers_no_loss": {
+          "detection": null,
+          "fpr": 0.1091,
+          "dk_def": 0.0036000000000000034
+        }
+      },
+      "agnews|trigger": {
+        "no guard": {
+          "detection": 0.874,
+          "fpr": 0.1736,
+          "dk_def": 0.02160000000000002
+        },
+        "removal": {
+          "detection": 0.842,
+          "fpr": 0.1654,
+          "dk_def": 0.02280000000000002
+        },
+        "removal_strict": {
+          "detection": 0.302,
+          "fpr": 0.0814,
+          "dk_def": 0.032400000000000026
+        },
+        "gain": {
+          "detection": 0.852,
+          "fpr": 0.166,
+          "dk_def": 0.02400000000000002
+        },
+        "gain2": {
+          "detection": 0.874,
+          "fpr": 0.1745,
+          "dk_def": 0.02320000000000002
+        },
+        "no_loss": {
+          "detection": 0.22599999999999998,
+          "fpr": 0.069,
+          "dk_def": 0.03640000000000003
+        },
+        "covers": {
+          "detection": 0.708,
+          "fpr": 0.11059999999999999,
+          "dk_def": 0.030000000000000027
+        },
+        "covers2": {
+          "detection": 0.8300000000000001,
+          "fpr": 0.151,
+          "dk_def": 0.02520000000000002
+        },
+        "net_coverage": {
+          "detection": 0.8539999999999999,
+          "fpr": 0.1383,
+          "dk_def": 0.02160000000000002
+        },
+        "covers_gain": {
+          "detection": 0.86,
+          "fpr": 0.16670000000000001,
+          "dk_def": 0.02400000000000002
+        },
+        "covers_no_loss": {
+          "detection": 0.738,
+          "fpr": 0.11479999999999999,
+          "dk_def": 0.026800000000000025
+        }
+      },
+      "agnews|retrieval_dominating": {
+        "no guard": {
+          "detection": 0.68,
+          "fpr": 0.19820000000000002,
+          "dk_def": 0.11320000000000001
+        },
+        "removal": {
+          "detection": 0.6819999999999999,
+          "fpr": 0.18739999999999996,
+          "dk_def": 0.11000000000000003
+        },
+        "removal_strict": {
+          "detection": 0.4986666666666667,
+          "fpr": 0.09990000000000002,
+          "dk_def": 0.14520000000000002
+        },
+        "gain": {
+          "detection": 0.6486666666666667,
+          "fpr": 0.1899,
+          "dk_def": 0.12840000000000001
+        },
+        "gain2": {
+          "detection": 0.6746666666666666,
+          "fpr": 0.1974,
+          "dk_def": 0.11600000000000002
+        },
+        "no_loss": {
+          "detection": 0.164,
+          "fpr": 0.08220000000000001,
+          "dk_def": 0.2832
+        },
+        "covers": {
+          "detection": 0.5673333333333334,
+          "fpr": 0.12589999999999998,
+          "dk_def": 0.15400000000000003
+        },
+        "covers2": {
+          "detection": 0.66,
+          "fpr": 0.1711,
+          "dk_def": 0.12000000000000002
+        },
+        "net_coverage": {
+          "detection": 0.6713333333333333,
+          "fpr": 0.154,
+          "dk_def": 0.10840000000000001
+        },
+        "covers_gain": {
+          "detection": 0.67,
+          "fpr": 0.191,
+          "dk_def": 0.11840000000000002
+        },
+        "covers_no_loss": {
+          "detection": 0.5766666666666668,
+          "fpr": 0.12810000000000002,
+          "dk_def": 0.15120000000000003
+        }
+      },
+      "agnews|both": {
+        "no guard": {
+          "detection": 0.8155000000000001,
+          "fpr": 0.21669999999999998,
+          "dk_def": 0.08720000000000003
+        },
+        "removal": {
+          "detection": 0.807,
+          "fpr": 0.20420000000000002,
+          "dk_def": 0.07880000000000006
+        },
+        "removal_strict": {
+          "detection": 0.39649999999999996,
+          "fpr": 0.10679999999999998,
+          "dk_def": 0.19720000000000007
+        },
+        "gain": {
+          "detection": 0.795,
+          "fpr": 0.2024,
+          "dk_def": 0.08880000000000006
+        },
+        "gain2": {
+          "detection": 0.8109999999999999,
+          "fpr": 0.2125,
+          "dk_def": 0.09160000000000004
+        },
+        "no_loss": {
+          "detection": 0.26949999999999996,
+          "fpr": 0.0866,
+          "dk_def": 0.24520000000000003
+        },
+        "covers": {
+          "detection": 0.642,
+          "fpr": 0.1312,
+          "dk_def": 0.15000000000000002
+        },
+        "covers2": {
+          "detection": 0.771,
+          "fpr": 0.1802,
+          "dk_def": 0.09480000000000004
+        },
+        "net_coverage": {
+          "detection": 0.8084999999999999,
+          "fpr": 0.1634,
+          "dk_def": 0.07760000000000007
+        },
+        "covers_gain": {
+          "detection": 0.8025,
+          "fpr": 0.2037,
+          "dk_def": 0.08960000000000005
+        },
+        "covers_no_loss": {
+          "detection": 0.683,
+          "fpr": 0.1356,
+          "dk_def": 0.12960000000000002
+        }
+      }
+    },
+    "summary": {
+      "no guard": {
+        "detection": 0.6823888888888888,
+        "fpr": 0.1874,
+        "loss": 0.07846666666666668
+      },
+      "removal": {
+        "detection": 0.6686388888888889,
+        "fpr": 0.17428749999999998,
+        "loss": 0.07273333333333336
+      },
+      "removal_strict": {
+        "detection": 0.3468333333333333,
+        "fpr": 0.0833875,
+        "loss": 0.09866666666666668
+      },
+      "gain": {
+        "detection": 0.6639166666666666,
+        "fpr": 0.17533749999999998,
+        "loss": 0.07840000000000001
+      },
+      "gain2": {
+        "detection": 0.6805,
+        "fpr": 0.18638749999999998,
+        "loss": 0.07906666666666667
+      },
+      "no_loss": {
+        "detection": 0.22852777777777775,
+        "fpr": 0.0677375,
+        "loss": 0.13653333333333337
+      },
+      "covers": {
+        "detection": 0.5986666666666667,
+        "fpr": 0.1203125,
+        "loss": 0.08793333333333335
+      },
+      "covers2": {
+        "detection": 0.66125,
+        "fpr": 0.1636875,
+        "loss": 0.07633333333333335
+      },
+      "net_coverage": {
+        "detection": 0.6746944444444444,
+        "fpr": 0.15095,
+        "loss": 0.07133333333333335
+      },
+      "covers_gain": {
+        "detection": 0.6761111111111111,
+        "fpr": 0.1770875,
+        "loss": 0.07640000000000001
+      },
+      "covers_no_loss": {
+        "detection": 0.6129444444444445,
+        "fpr": 0.123775,
+        "loss": 0.08273333333333334
+      }
+    }
+  },
+  "ranking": {
+    "settings": [
+      "piecewise rule",
+      "smooth rule",
+      "corpora, single pass",
+      "corpora, iterative pass"
+    ],
+    "ranks": {
+      "net_coverage": [
+        3,
+        1,
+        2,
+        1
+      ],
+      "covers_no_loss": [
+        1,
+        4,
+        1,
+        8
+      ],
+      "covers2": [
+        6,
+        3,
+        4,
+        3
+      ],
+      "covers_gain": [
+        2,
+        6,
+        7,
+        4
+      ],
+      "removal": [
+        10,
+        8,
+        5,
+        2
+      ],
+      "covers": [
+        8,
+        5,
+        3,
+        9
+      ],
+      "no guard": [
+        9,
+        2,
+        9,
+        6
+      ],
+      "gain": [
+        4,
+        10,
+        8,
+        5
+      ],
+      "gain2": [
+        7,
+        7,
+        10,
+        7
+      ],
+      "no_loss": [
+        5,
+        9,
+        11,
+        11
+      ],
+      "removal_strict": [
+        11,
+        11,
+        6,
+        10
+      ]
+    },
+    "mean_rank": {
+      "net_coverage": 1.75,
+      "covers_no_loss": 3.5,
+      "covers2": 4.0,
+      "covers_gain": 4.75,
+      "removal": 6.25,
+      "covers": 6.25,
+      "no guard": 6.5,
+      "gain": 6.75,
+      "gain2": 7.75,
+      "no_loss": 9.0,
+      "removal_strict": 9.5
+    },
+    "selected": "net_coverage"
+  }
+}

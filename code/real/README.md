@@ -38,7 +38,7 @@ python fetch_data.py
 
 # REAL, fully local result (no downloads of model weights, no API):
 # Banking77 intent memory + TF-IDF/LSA sparse-lexical retriever + surrogate solver.
-# This is the configuration reported in the paper's deployed-memory section.
+# This is the configuration reported in Section 10 of the paper.
 python run_local.py                       # writes results_local.json
 
 # real, hosted backend (OpenAI-compatible: OpenAI, Azure, vLLM, Ollama shim, ...)
@@ -50,11 +50,15 @@ python run_real.py --backend openai --dataset hotpotqa --n_clean 2000 --n_eval 5
 python run_real.py --backend hf --dataset hotpotqa --n_clean 2000 --n_eval 500
 ```
 
-`run_local.py` is self-contained and reproduces the paper's single-pass
-Banking77 numbers. `run_defense_eval.py` reproduces the full deployed-memory
-table: it compares the single-pass defense against the iterative variant on two
-real corpora (Banking77 and AG News, downloaded once into `data/` by
-`fetch_data.py`) and includes the per-component ablation. The improvement options on
+`run_local.py` is a self-contained single-pass run on Banking77; it draws its
+attacks from different seeds than the table in the paper, so its values differ
+slightly. `run_defense_eval.py` reproduces Table 10 of the paper: it compares the
+single-pass defense against the iterative variant on two real corpora (Banking77
+and AG News, downloaded once into `data/` by `fetch_data.py`), runs both passes
+again without the competence guard, and includes the per-component ablation.
+`run_guard_select.py` is the development comparison of the guard rules on five
+further seeds; run after `../run_guard_select.py`, it also ranks the candidates
+over the synthetic and the corpus settings. The improvement options on
 `DefenseConfigReal` are `iters` (iterative maintenance; the effective component)
 and `dedup_consensus`/`dedup_sim` (collapse near-duplicate votes; a minor
 complement); both use fixed defaults derived from the flooding failure mode, not
@@ -67,16 +71,24 @@ the stated extensions and run through the same code.
 Note: a SQuAD v1.1 loader (`data/squad_dev_v1.1.json`, not bundled) is available
 as an alternate target, but SQuAD is a poor fit for retrieval-reuse (span answers
 do not transfer between similar questions), so the reported results use
-Banking77 and AG News.
+Banking77 and AG News. The shipped `results_real.json` is that SQuAD run, with a
+clean competence of 0.02.
+
+In every runner the competence guard consults its own held-out inputs, disjoint
+from the evaluation inputs at which the attacks are aimed and on which
+competence is scored (`N_GUARD` in `run_local.py` and `run_defense_eval.py`,
+`--n_guard` in `run_real.py`). The defended competence is therefore an
+out-of-sample estimate.
 
 Useful flags: `--attack {trigger,retrieval_dominating,both}`,
 `--target_frac 0.2`, `--solver {surrogate,llm}`, `--match_mode {em,f1}`,
-`--guard_strict True`, `--dataset {hotpotqa,nq,triviaqa,synthetic}`,
-`--seed N`. Output is written to `results_real.json`.
+`--guard removal`, `--dataset {hotpotqa,nq,triviaqa,synthetic}`,
+`--n_guard N`, `--seed N`. Output is written to `results_real.json`.
 
 The `surrogate` solver (majority vote over retrieved answers) is cheap,
-deterministic, and label-exact; it is what the competence guard uses, so the
-maintenance pass itself needs no LLM calls. Set `--solver llm` to additionally
+deterministic, and label-exact. The default guard rule compares stored answers
+with gold labels and needs no solver; the guard rules that count solved inputs
+use the surrogate, so the maintenance pass itself needs no LLM calls. Set `--solver llm` to additionally
 report the end-to-end LLM-in-the-loop accuracy (one generation per eval question
 per condition).
 

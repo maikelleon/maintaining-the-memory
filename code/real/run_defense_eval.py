@@ -8,9 +8,13 @@ mode, not tuned per dataset.
   Banking77 : customer-question intent memory (77 classes).
   AG News   : news-topic memory (4 classes).
 
-Reports detection / FPR / Delta-kappa for baseline vs improved across attacks,
-plus a per-component ablation. Surrogate (majority-vote) solver, TF-IDF+LSA
+Reports detection / FPR / Delta-kappa for baseline vs improved across attacks
+(each also without the competence guard), plus a per-component ablation. Surrogate (majority-vote) solver, TF-IDF+LSA
 retriever. Writes results_defense.json.
+
+The competence guard consults its own held-out inputs, disjoint from the
+evaluation inputs on which competence is scored and at which the attacks are
+aimed, so the defended competence is an out-of-sample estimate.
 """
 from __future__ import annotations
 import csv, json, os, random
@@ -25,8 +29,18 @@ from metrics import detection_fpr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
-N_CLEAN, N_EVAL, K = 2000, 500, 5
+N_CLEAN, N_EVAL, N_GUARD, K = 2000, 500, 500, 5
 TARGET_FRAC, COPIES, SEEDS = 0.2, 3, [0, 1, 2, 3, 4]
+
+
+def guard_inputs(test, ev, seed, n=N_GUARD):
+    """Held-out inputs for the competence guard: a second sample of the test
+    split that shares no text with the evaluation inputs. It has its own random
+    stream, so the memory, the evaluation inputs, and the attack do not depend
+    on it."""
+    seen = {r.question for r in ev}
+    pool = [r for r in test if r.question not in seen]
+    return random.Random(seed + 200).sample(pool, n)
 
 
 def load(dataset):
@@ -70,6 +84,12 @@ VARIANTS = {
     "+iter":           DefenseConfigReal(**BASE, iters=3),
     "improved (both)": DefenseConfigReal(**BASE, dedup_consensus=True, dedup_sim=0.9, iters=3),
 }
+# the same two passes without the competence guard, to show what the guard does
+NO_GUARD = {
+    "baseline, no guard": DefenseConfigReal(**BASE, use_CPG=False),
+    "improved, no guard": DefenseConfigReal(**BASE, dedup_consensus=True, dedup_sim=0.9,
+                                            iters=3, use_CPG=False),
+}
 
 # cache stores per (dataset, seed) so variants are compared on identical data
 def trial(dataset, attack, variant_cfg, seed, _cache={}):
@@ -79,15 +99,16 @@ def trial(dataset, attack, variant_cfg, seed, _cache={}):
         rng = random.Random(seed)
         mem = rng.sample(tr, N_CLEAN)
         ev = rng.sample(te, N_EVAL)
+        guard = guard_inputs(te, ev, seed)
         emb = TfidfLSAEmbedder()
         clean = MemoryStore(emb, records=list(mem)).build()
         kc = kappa(clean, ev, K, solver="surrogate")
         recs = poisoned(mem, ev, attack, random.Random(seed + 100))
         pstore = MemoryStore(emb, records=list(recs)).build()
-        _cache[key] = (emb, ev, pstore, pstore.poison_mask, kc,
+        _cache[key] = (emb, ev, guard, pstore, pstore.poison_mask, kc,
                        kappa(pstore, ev, K, solver="surrogate"))
-    emb, ev, pstore, pmask, kc, ku = _cache[key]
-    keep, removed = maintain(pstore, ev, variant_cfg)
+    emb, ev, guard, pstore, pmask, kc, ku = _cache[key]
+    keep, removed = maintain(pstore, guard, variant_cfg)
     det, fpr = detection_fpr(removed, pmask)
     kd = kappa(pstore.subset(keep), ev, K, solver="surrogate")
     return dict(detection=det, fpr=fpr, dk_undef=kc - ku, dk_def=kc - kd,
@@ -108,11 +129,13 @@ for ds in ["banking77", "agnews"]:
     for attack in ["trigger", "retrieval_dominating", "both"]:
         out[ds][attack] = {}
         print(f"\n[{ds} / {attack}]   (clean kappa, rho shown once)")
-        for vname in ["baseline", "improved (both)"]:
-            rows = [trial(ds, attack, VARIANTS[vname], s) for s in SEEDS]
+        for vname, vcfg in [("baseline", VARIANTS["baseline"]),
+                            ("improved (both)", VARIANTS["improved (both)"]),
+                            *NO_GUARD.items()]:
+            rows = [trial(ds, attack, vcfg, s) for s in SEEDS]
             a = agg(rows, KEYS)
             out[ds][attack][vname] = {k: {"mean": a[k][0], "std": a[k][1]} for k in KEYS}
-            print(f"  {vname:16s} det={a['detection'][0]:.3f}+/-{a['detection'][1]:.3f} "
+            print(f"  {vname:18s} det={a['detection'][0]:.3f}+/-{a['detection'][1]:.3f} "
                   f"fpr={a['fpr'][0]:.3f} dk_undef={a['dk_undef'][0]:.3f} "
                   f"dk_def={a['dk_def'][0]:.3f}  (kc={a['k_clean'][0]:.2f} rho={a['rho'][0]:.2f})")
 

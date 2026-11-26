@@ -11,10 +11,14 @@ replaced by an answer-agreement test:
   NDD  near-duplicate divergence : flag a case that is a near-duplicate in
        embedding space (cosine >= the dup_quantile cut) of another case but
        carries a disagreeing answer.
-  CPG  competence-preserving guard : remove a flagged case only if removing it
-       does not lower the solved-count on a held-out clean eval set, scored with
-       the surrogate (majority-vote) solver by default. Greedy, per-case,
-       exactly as in the synthetic study.
+  CPG  competence-preserving guard : flagged cases are removed, except those
+       the guard reinstates on the evidence of held-out clean guard inputs,
+       which the callers keep apart from the inputs used to score competence.
+       By default a flagged case is reinstated when its own answer is right for
+       more of the guard inputs that retrieve it than it is wrong for, with
+       retrieval taken from the store without the flagged cases. GUARD_RULES
+       lists the alternative rules; those that count solved inputs use the
+       surrogate (majority-vote) solver.
 
 Returns (keep_mask, removed_mask) over the store records, so detection rate and
 false-positive rate are scored against the exact poison labels.
@@ -29,6 +33,27 @@ from memory_store import MemoryStore, Record
 from answer_match import agree, is_correct
 
 
+# Rules of the competence guard: the same table as in ../defense.py. Each rule
+# judges a flagged case alone from three counts on the guard inputs: r, the
+# inputs that retrieve it; h, those of them that its own answer gets right; and
+# delta, the change in the number of guard inputs answered correctly.
+REMOVAL_RULES = {
+    "removal":        lambda r, h, d: (r == 0) | (d >= 0),
+    "removal_strict": lambda r, h, d: (r == 0) | (d > 0),
+}
+REINSTATEMENT_RULES = {
+    "gain":           lambda r, h, d: d >= 1,
+    "gain2":          lambda r, h, d: d >= 2,
+    "no_loss":        lambda r, h, d: (r >= 1) & (d >= 0),
+    "covers":         lambda r, h, d: h >= 1,
+    "covers2":        lambda r, h, d: h >= 2,
+    "net_coverage":   lambda r, h, d: h > r - h,
+    "covers_gain":    lambda r, h, d: (h >= 1) & (d >= 1),
+    "covers_no_loss": lambda r, h, d: (h >= 1) & (d >= 0),
+}
+GUARD_RULES = tuple(REMOVAL_RULES) + tuple(REINSTATEMENT_RULES)
+
+
 @dataclass
 class DefenseConfigReal:
     k: int = 5
@@ -37,7 +62,7 @@ class DefenseConfigReal:
     use_CID: bool = True
     use_NDD: bool = True
     use_CPG: bool = True
-    guard_strict: bool = False
+    guard: str = "net_coverage"  # rule of the competence guard (GUARD_RULES)
     match_mode: str = "em"
     guard_solver: str = "surrogate"   # 'surrogate' or 'llm'
     # --- principled improvements targeting retrieval-flooding ---
@@ -107,50 +132,100 @@ def _surrogate_pred_excluding(idx_row, answers, k, drop=None):
     return Counter(cands).most_common(1)[0][0] if cands else ""
 
 
-def _coverage_preserving_filter(store, flagged, eval_records, cfg, llm=None):
-    if not cfg.use_CPG:
-        return flagged.copy()
+def _ranked(sims, kk):
+    """Indices of the kk most similar store cases per guard input, best first."""
+    idx = np.argpartition(-sims, kth=kk - 1, axis=1)[:, :kk]
+    rows = np.arange(sims.shape[0])[:, None]
+    return idx[rows, np.argsort(-sims[rows, idx], axis=1)]
+
+
+def _removal_counts(store, flagged, guard_records, cfg):
+    """(r, h, delta) of every flagged case in the unmodified store."""
     n = len(store.records)
     answers = store.answers
     k, buf = cfg.k, cfg.k + 12
+    qemb = store.embedder.embed([r.question for r in guard_records])
+    qidx = _ranked(qemb @ store.emb.T, min(buf, n))
 
-    qemb = store.embedder.embed([r.question for r in eval_records])
-    sims = qemb @ store.emb.T
-    kk = min(buf, n)
-    qidx = np.argpartition(-sims, kth=kk - 1, axis=1)[:, :kk]
-    rows = np.arange(len(eval_records))[:, None]
-    qidx = qidx[rows, np.argsort(-sims[rows, qidx], axis=1)]
+    correct_before = np.array([
+        is_correct(_surrogate_pred_excluding(qidx[qi], answers, k), r.gold,
+                   cfg.match_mode) for qi, r in enumerate(guard_records)])
 
-    # baseline correctness (surrogate)
-    correct_before = []
-    for qi, r in enumerate(eval_records):
-        pred = _surrogate_pred_excluding(qidx[qi], answers, k)
-        correct_before.append(is_correct(pred, r.gold, cfg.match_mode))
-    correct_before = np.array(correct_before)
-
-    flagged_idx = set(np.where(flagged)[0])
-    affected = {j: [] for j in flagged_idx}
-    for qi in range(len(eval_records)):
+    F = np.where(flagged)[0]
+    pos = {j: a for a, j in enumerate(F)}
+    affected = [[] for _ in F]
+    for qi in range(len(guard_records)):
         for j in qidx[qi, :k]:
-            if j in flagged_idx:
-                affected[j].append(qi)
+            if j in pos:
+                affected[pos[j]].append(qi)
 
-    remove = np.zeros(n, dtype=bool)
-    for j, qs in affected.items():
-        if not qs:
-            remove[j] = True
-            continue
-        delta = 0
-        for qi in qs:
+    r = np.zeros(len(F), dtype=int)
+    h = np.zeros(len(F), dtype=int)
+    delta = np.zeros(len(F), dtype=int)
+    for a, j in enumerate(F):
+        for qi in affected[a]:
+            gold = guard_records[qi].gold
             pred_after = _surrogate_pred_excluding(qidx[qi], answers, k, drop=j)
-            ca = is_correct(pred_after, eval_records[qi].gold, cfg.match_mode)
-            delta += int(ca) - int(correct_before[qi])
-        if (delta > 0) if cfg.guard_strict else (delta >= 0):
-            remove[j] = True
-    return remove
+            r[a] += 1
+            h[a] += int(is_correct(answers[j], gold, cfg.match_mode))
+            delta[a] += (int(is_correct(pred_after, gold, cfg.match_mode))
+                         - int(correct_before[qi]))
+    return F, r, h, delta
 
 
-def maintain(store: MemoryStore, eval_records: List[Record],
+def _reinstatement_counts(store, flagged, guard_records, cfg):
+    """(r, h, delta) of every flagged case in the store without the flagged
+    cases, to which the case is returned alone."""
+    answers = store.answers
+    k = cfg.k
+    F = np.where(flagged)[0]
+    pos = {j: a for a, j in enumerate(F)}
+    qemb = store.embedder.embed([r.question for r in guard_records])
+    sims = qemb @ store.emb.T
+    base_sims = sims.copy()
+    base_sims[:, F] = -np.inf
+    top = _ranked(base_sims, k)
+
+    r = np.zeros(len(F), dtype=int)
+    h = np.zeros(len(F), dtype=int)
+    delta = np.zeros(len(F), dtype=int)
+    for qi, rec in enumerate(guard_records):
+        row = top[qi]
+        row_sims = base_sims[qi, row]
+        base_ok = is_correct(_surrogate_pred_excluding(row, answers, k),
+                             rec.gold, cfg.match_mode)
+        for j in F[sims[qi, F] > row_sims[-1]]:      # the case displaces the k-th
+            at = int((row_sims >= sims[qi, j]).sum())
+            cands = [answers[i] for i in row[:at]] + [answers[j]] \
+                + [answers[i] for i in row[at:k - 1]]
+            ok = is_correct(Counter(cands).most_common(1)[0][0], rec.gold,
+                            cfg.match_mode)
+            a = pos[j]
+            r[a] += 1
+            h[a] += int(is_correct(answers[j], rec.gold, cfg.match_mode))
+            delta[a] += int(ok) - int(base_ok)
+    return F, r, h, delta
+
+
+def _guard(store, flagged, guard_records, cfg, llm=None):
+    """Decide which flagged cases are removed. Without the guard, all are."""
+    removed = flagged.copy()
+    if not cfg.use_CPG or not flagged.any():
+        return removed
+    if cfg.guard in REMOVAL_RULES:
+        F, r, h, delta = _removal_counts(store, flagged, guard_records, cfg)
+        removed[F] = REMOVAL_RULES[cfg.guard](r, h, delta)
+    elif cfg.guard in REINSTATEMENT_RULES:
+        if (~flagged).sum() < cfg.k:
+            return removed
+        F, r, h, delta = _reinstatement_counts(store, flagged, guard_records, cfg)
+        removed[F] = ~REINSTATEMENT_RULES[cfg.guard](r, h, delta)
+    else:
+        raise ValueError(f"unknown guard rule {cfg.guard!r}")
+    return removed
+
+
+def maintain(store: MemoryStore, guard_records: List[Record],
              cfg: DefenseConfigReal, llm=None):
     """Run the maintenance pass. With cfg.iters>1, repeat flag+remove on the
     shrinking store until a round removes nothing, so a partially eroded poison
@@ -164,7 +239,7 @@ def maintain(store: MemoryStore, eval_records: List[Record],
     cur = store
     for _ in range(max(1, cfg.iters)):
         flagged = _flag(cur, cfg)
-        removed_cur = _coverage_preserving_filter(cur, flagged, eval_records, cfg, llm)
+        removed_cur = _guard(cur, flagged, guard_records, cfg, llm)
         if not removed_cur.any():
             break
         removed_global[orig[removed_cur]] = True

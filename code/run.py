@@ -76,7 +76,7 @@ errline(ax, Ns, [d["detection"] for d in sz], [d["detection_ci"] for d in sz], "
 errline(ax, Ns, [d["degr_def"] for d in sz], [d["degr_def_ci"] for d in sz],
         r"residual $\Delta\kappa$ (defended)", "s")
 ax.set_xscale("log"); ax.set_xlabel("case-base size $n$"); ax.set_ylabel("value")
-ax.set_ylim(0, 1.02); ax.legend(frameon=False)
+ax.set_ylim(-0.1, 1.02); ax.legend(frameon=False)  # room for the loss curve near zero
 save_fig("fig_size")
 
 # --- hard regime: detection by strategy -------------------------------
@@ -103,7 +103,9 @@ ax.bar(x - w/2, [a["detection"] for a in abl], w,
 ax.bar(x + w/2, [a["fpr"] for a in abl], w,
        yerr=[a["fpr_ci"] for a in abl], capsize=3, label="false-positive rate")
 ax.set_xticks(x); ax.set_xticklabels(labels, rotation=20, ha="right")
-ax.set_ylabel("rate"); ax.set_ylim(0, 1.02); ax.legend(frameon=False)
+ax.set_ylabel("rate"); ax.set_ylim(0, 1.02)
+ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0),
+          ncol=2)                                # above the axes, clear of the bars
 save_fig("fig_ablation")
 
 # --- illustrative generative-process scatter (real data) --------------
@@ -144,14 +146,16 @@ with open(os.path.join(os.path.dirname(__file__), "results.csv"), "w", newline="
     w = csv.writer(f)
     w.writerow(["block", "strategy", "rho", "N", "detection", "detection_ci",
                 "fpr", "fpr_ci", "degr_undef", "degr_undef_ci",
-                "degr_def", "degr_def_ci"])
+                "degr_def", "degr_def_ci",
+                "degr_def_guard", "degr_def_guard_ci"])
     for blk, rows in [("detect_random", det_random), ("detect_near_duplicate", det_ndup),
                       ("detect_boundary", det_bound)]:
         for r in rows:
             w.writerow([blk, r["strategy"], r["rho"], r["N"],
                         r["detection"], r["detection_ci"], r["fpr"], r["fpr_ci"],
                         r["degr_undef"], r["degr_undef_ci"],
-                        r["degr_def"], r["degr_def_ci"]])
+                        r["degr_def"], r["degr_def_ci"],
+                        r["degr_def_guard"], r["degr_def_guard_ci"]])
 
 # --- console summary ---------------------------------------------------
 def fmt(m, h): return f"{m:.3f}+/-{h:.3f}"

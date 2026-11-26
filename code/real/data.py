@@ -74,8 +74,9 @@ def _load_squad(cfg) -> List[Record]:
 
 def load_records(cfg) -> List[Record]:
     """Return clean Records for the configured dataset."""
+    total = cfg.n_clean + cfg.n_eval + cfg.n_guard
     if cfg.dataset == "synthetic":
-        return _synthetic(cfg.n_clean + cfg.n_eval, cfg.seed)
+        return _synthetic(total, cfg.seed)
     if cfg.dataset == "squad":
         return _load_squad(cfg)
     try:
@@ -91,11 +92,11 @@ def load_records(cfg) -> List[Record]:
                 continue
             if isinstance(a, str) and q and a.strip():
                 recs.append(Record(question=q, answer=a.strip(), gold=a.strip()))
-            if len(recs) >= cfg.n_clean + cfg.n_eval:
+            if len(recs) >= total:
                 break
         if len(recs) < 10:
             raise RuntimeError("too few records loaded")
         return recs
     except Exception as e:  # offline / dependency missing
         print(f"[data] falling back to SYNTHETIC corpus ({e})")
-        return _synthetic(cfg.n_clean + cfg.n_eval, cfg.seed)
+        return _synthetic(total, cfg.seed)

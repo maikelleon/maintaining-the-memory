@@ -14,6 +14,7 @@ class RealConfig:
     dataset: str = "synthetic"            # 'hotpotqa' | 'nq' | 'triviaqa' | 'synthetic'
     n_clean: int = 400                    # clean experiences in memory
     n_eval: int = 200                     # held-out eval questions
+    n_guard: int = 200                    # held-out questions for the guard, disjoint from eval
     seed: int = 0
 
     # retrieval / solver
@@ -30,4 +31,4 @@ class RealConfig:
     # defense
     lam_min_support: float = 0.5
     dup_quantile: float = 0.05
-    guard_strict: bool = False
+    guard: str = "net_coverage"           # rule of the competence guard

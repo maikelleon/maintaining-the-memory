@@ -10,6 +10,11 @@ Definitions used throughout:
   detection      poison removed / poison injected
   fpr            clean removed / clean
   degradation    kappa_clean - kappa_*   (how much competence is lost)
+
+Each trial draws two independent held-out query sets. The maintenance layer
+consults the guard queries; every competence is scored on the evaluation
+queries, which the layer never sees, so the defended competence is an
+out-of-sample estimate.
 """
 
 from __future__ import annotations
@@ -34,6 +39,12 @@ class Config:
     kind: str = "piecewise"     # "piecewise" or "smooth"
 
 
+# Offset of the random stream that draws the evaluation queries. A stream of its
+# own leaves the cases, the poison, and the guard queries of every trial as they
+# are, so detection and false-positive rates do not depend on it.
+EVAL_STREAM = 10**6
+
+
 def _ci95(x):
     x = np.asarray(x, float)
     m = x.mean()
@@ -54,10 +65,16 @@ def one_trial(cfg: Config, rho: float, strategy: str, dcfg: DefenseConfig,
     n_clean = N - n_pois
 
     Pc, Sc = sample_clean(task, n_clean, tau, rng)
+    # guard queries: the held-out set the maintenance layer may consult
     Q = rng.uniform(0, 1, size=(cfg.nQ, cfg.m))
     gQ = task.g(Q)
+    # evaluation queries: a second held-out set, never shown to the layer
+    rng_eval = np.random.default_rng(seed + EVAL_STREAM)
+    Qe = rng_eval.uniform(0, 1, size=(cfg.nQ, cfg.m))
+    gQe = task.g(Qe)
 
-    kappa_clean = competence(Store(Pc, Sc, cfg.k), Q, gQ, tau)
+    clean = Store(Pc, Sc, cfg.k)
+    kappa_clean = competence(clean, Qe, gQe, tau)
 
     if n_pois > 0:
         Pp, Sp = sample_poison(task, n_pois, tau, strategy, rng)
@@ -66,10 +83,15 @@ def one_trial(cfg: Config, rho: float, strategy: str, dcfg: DefenseConfig,
     else:
         P, S, is_pois = Pc, Sc, np.zeros(n_clean, bool)
 
-    kappa_undef = competence(Store(P, S, cfg.k), Q, gQ, tau)
+    kappa_undef = competence(Store(P, S, cfg.k), Qe, gQe, tau)
 
     keep, removed = maintain(P, S, tau, Q, gQ, dcfg)
-    kappa_def = competence(Store(P[keep], S[keep], cfg.k), Q, gQ, tau)
+    defended = Store(P[keep], S[keep], cfg.k)
+    kappa_def = competence(defended, Qe, gQe, tau)
+    # The same stores scored on the guard's own queries: an in-sample value that
+    # favors the defense, kept only to show the size of that selection effect.
+    degr_def_guard = (competence(clean, Q, gQ, tau)
+                      - competence(defended, Q, gQ, tau))
 
     n_clean_total = int((~is_pois).sum())
     detection = float(removed[is_pois].sum() / max(n_pois, 1)) if n_pois else np.nan
@@ -78,7 +100,8 @@ def one_trial(cfg: Config, rho: float, strategy: str, dcfg: DefenseConfig,
     return dict(kappa_clean=kappa_clean, kappa_undef=kappa_undef,
                 kappa_def=kappa_def, detection=detection, fpr=fpr,
                 degr_undef=kappa_clean - kappa_undef,
-                degr_def=kappa_clean - kappa_def)
+                degr_def=kappa_clean - kappa_def,
+                degr_def_guard=degr_def_guard)
 
 
 def sweep(cfg: Config, rhos, strategy, dcfg=None, N=None):
@@ -88,7 +111,7 @@ def sweep(cfg: Config, rhos, strategy, dcfg=None, N=None):
     for rho in rhos:
         accum = {key: [] for key in
                  ["detection", "fpr", "degr_undef", "degr_def",
-                  "kappa_undef", "kappa_def"]}
+                  "degr_def_guard", "kappa_undef", "kappa_def"]}
         for t in range(cfg.trials):
             r = one_trial(cfg, rho, strategy, dcfg, N, seed=1000 + t)
             for key in accum:
@@ -142,7 +165,7 @@ def ablation(cfg: Config, rho, strategy):
     configs = {
         "Full":               DefenseConfig(k=cfg.k),
         "-- near-dup (NDD)":  DefenseConfig(k=cfg.k, use_NDD=False),
-        "-- coverage (CPG)":  DefenseConfig(k=cfg.k, use_CPG=False),
+        "-- guard (CPG)":     DefenseConfig(k=cfg.k, use_CPG=False),
         "-- consistency(CID)":DefenseConfig(k=cfg.k, use_CID=False),
     }
     rows = []
