@@ -1,5 +1,5 @@
 """
-Backend abstraction for the deployed-memory experiment.
+Backend abstraction for the corpus harness.
 
 Two capabilities the harness needs, each behind a tiny interface so the rest of
 the code never imports a vendor SDK directly:
@@ -123,8 +123,8 @@ class TfidfLSAEmbedder(EmbeddingBackend):
     """Real, fully local, download-free text embedder: TF-IDF over word n-grams
     followed by Latent Semantic Analysis (TruncatedSVD) to a dense space, then
     L2-normalized so cosine similarity is an inner product. This is classical
-    sparse-lexical retrieval with dimensionality reduction, a genuine (non-neural)
-    retriever of the BM25/LSA family. It is fit on the first embed() call (the
+    lexical retrieval with dimensionality reduction, a non-neural retriever of
+    the TF-IDF/LSA family. It is fit on the first embed() call (the
     memory corpus) and only transforms thereafter, so queries live in the
     memory's vocabulary, exactly as a deployed lexical index would."""
     def __init__(self, dim=256, ngram=(1, 2), min_df=1):

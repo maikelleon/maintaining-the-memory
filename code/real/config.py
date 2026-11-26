@@ -1,4 +1,4 @@
-"""Configuration for the deployed-memory experiment."""
+"""Configuration for the corpus harness (run_real.py)."""
 from __future__ import annotations
 from dataclasses import dataclass
 
@@ -31,4 +31,4 @@ class RealConfig:
     # defense
     lam_min_support: float = 0.5
     dup_quantile: float = 0.05
-    guard: str = "net_coverage"           # rule of the competence guard
+    guard: str = "net_coverage"           # rule of the guard (GUARD_RULES)

@@ -355,7 +355,7 @@
       "degr_def_ci": 0.008436834262234927
     },
     {
-      "config": "-- near-dup (NDD)",
+      "config": "- NDD",
       "detection": 0.838125,
       "detection_ci": 0.012690183473021472,
       "fpr": 0.2328125,
@@ -364,7 +364,7 @@
       "degr_def_ci": 0.009314071132036283
     },
     {
-      "config": "-- guard (CPG)",
+      "config": "- CPG",
       "detection": 0.8609375,
       "detection_ci": 0.012844065737571284,
       "fpr": 0.30273437499999994,
@@ -373,7 +373,7 @@
       "degr_def_ci": 0.007502930918542505
     },
     {
-      "config": "-- consistency(CID)",
+      "config": "- CID",
       "detection": 0.04625,
       "detection_ci": 0.0082127428266592,
       "fpr": 0.00921875,

@@ -1,18 +1,19 @@
 """
-Evaluate the principled defense improvements (dedup-aware consensus, iterative
-maintenance) against the baseline, on two real datasets, to show any gain
-generalizes rather than overfitting one corpus. The improvement hyperparameters
+Evaluate the two refinements of the maintenance pass (vote collapsing in the
+consensus test, and iteration) against the single pass, on two corpora, to show
+that any gain generalizes rather than overfitting one corpus. Their settings
 (dedup_sim=0.9, iters=3) are fixed defaults derived from the flooding failure
 mode, not tuned per dataset.
 
   Banking77 : customer-question intent memory (77 classes).
   AG News   : news-topic memory (4 classes).
 
-Reports detection / FPR / Delta-kappa for baseline vs improved across attacks
-(each also without the competence guard), plus a per-component ablation. Surrogate (majority-vote) solver, TF-IDF+LSA
-retriever. Writes results_defense.json.
+Reports detection / FPR / Delta-kappa for the single pass ("baseline") and the
+iterative pass with vote collapsing ("improved (both)") across attacks, each
+also without the guard, plus a per-component ablation. Surrogate
+(majority-vote) solver, TF-IDF+LSA retriever. Writes results_defense.json.
 
-The competence guard consults its own held-out inputs, disjoint from the
+The guard (CPG) consults its own held-out inputs, disjoint from the
 evaluation inputs on which competence is scored and at which the attacks are
 aimed, so the defended competence is an out-of-sample estimate.
 """
@@ -34,7 +35,7 @@ TARGET_FRAC, COPIES, SEEDS = 0.2, 3, [0, 1, 2, 3, 4]
 
 
 def guard_inputs(test, ev, seed, n=N_GUARD):
-    """Held-out inputs for the competence guard: a second sample of the test
+    """Held-out inputs for the guard: a second sample of the test
     split that shares no text with the evaluation inputs. It has its own random
     stream, so the memory, the evaluation inputs, and the attack do not depend
     on it."""
@@ -84,7 +85,7 @@ VARIANTS = {
     "+iter":           DefenseConfigReal(**BASE, iters=3),
     "improved (both)": DefenseConfigReal(**BASE, dedup_consensus=True, dedup_sim=0.9, iters=3),
 }
-# the same two passes without the competence guard, to show what the guard does
+# the same two passes without the guard, to show what it does
 NO_GUARD = {
     "baseline, no guard": DefenseConfigReal(**BASE, use_CPG=False),
     "improved, no guard": DefenseConfigReal(**BASE, dedup_consensus=True, dedup_sim=0.9,

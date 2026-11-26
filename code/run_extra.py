@@ -1,7 +1,7 @@
 """
 Additional experiments:
   (1) lambda-sweep: the detection / false-positive trade-off as the
-      inconsistency threshold lambda varies (piecewise task).
+      multiplier lambda of the flag threshold varies (piecewise task).
   (2) smooth-task generalization: re-run the headline detection/degradation
       on a smooth nonlinear g to show results do not hinge on piecewise structure.
 
@@ -52,7 +52,7 @@ errline(ax, lams, [r["detection"] for r in lam_rows],
         [r["detection_ci"] for r in lam_rows], "detection")
 errline(ax, lams, [r["fpr"] for r in lam_rows],
         [r["fpr_ci"] for r in lam_rows], "false-positive rate", "s")
-ax.set_xlabel(r"inconsistency threshold $\lambda$ (units of $\tau$)")
+ax.set_xlabel(r"multiplier $\lambda$ (flag threshold $\lambda\tau$)")
 ax.set_ylabel("rate"); ax.set_ylim(0, 1.02); ax.legend(frameon=False)
 save_fig("fig_lambda")
 

@@ -9,10 +9,10 @@ poisoning. The study treats agent memory as a case base and ports case-base main
 (competence-preserving deletion, admission gating, and redundancy and inconsistency detection)
 into a maintenance layer over that path. The layer is evaluated on a synthetic testbed whose
 generative rule is known, so that poison is planted with known labels, and on two text corpora
-(Banking77 and AG News) with a lexical (TF-IDF with LSA) retriever. In both, the competence
-guard consults its own held-out queries, and competence is scored on separate queries that the
-layer never sees. The rule of the guard was selected on development runs whose task instances
-and seeds no reported experiment shares.
+(Banking77 and AG News) with a lexical (TF-IDF with LSA) retriever. In both, the
+competence-preserving guard (CPG) consults its own held-out queries, and competence is scored
+on separate queries that the layer never sees. The rule of the guard was selected on
+development runs whose task instances and seeds no reported experiment shares.
 
 This repository holds the code that produces every number, table, and figure in the manuscript,
 the machine-readable results, and the ten figures.

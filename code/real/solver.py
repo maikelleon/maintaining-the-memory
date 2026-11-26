@@ -5,16 +5,18 @@ common signature solve(store, query_records, k) -> list[str]:
   surrogate_solve : majority vote over the answers of the k retrieved
                     experiences. Deterministic, cheap, label-exact. This is the
                     direct analogue of the synthetic study's Phi = mean of
-                    retrieved solutions, and it is what the competence guard uses
-                    so the maintenance pass needs no LLM calls.
+                    retrieved solutions. The guard rules that count solved
+                    inputs use it (the default rule compares stored answers
+                    with gold labels and needs no solver), so the maintenance
+                    pass needs no LLM calls.
 
   llm_solve       : build a RAG/few-shot prompt from the retrieved experiences
                     and ask the LLM backend for the answer. This is the realistic
                     end-to-end solver; it costs one generation per query.
 
-Both score "solved" against gold via answer_match.is_correct. Reporting both
-lets the paper separate the retrieval-level effect (surrogate) from the full
-LLM-in-the-loop effect.
+Both score "solved" against gold via answer_match.is_correct. The reported
+results use the surrogate; the LLM solver is the stated extension, which would
+separate the retrieval-level effect from the full LLM-in-the-loop effect.
 """
 from __future__ import annotations
 from collections import Counter

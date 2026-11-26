@@ -1,16 +1,16 @@
 """
-Deployed-memory experiment, run fully locally (no downloads, no API): real
-Banking77 intent data, a real sparse-lexical TF-IDF+LSA retriever, and the
-surrogate (majority-vote) solver. Memory = labeled (question, intent)
+Corpus experiment, run fully locally (no model downloads, no API): Banking77
+intent data, a lexical TF-IDF+LSA retriever, and the surrogate (majority-vote)
+solver. Memory = labeled (question, intent)
 experiences from the train split; evaluation = inputs from the held-out test
 split; guard = a second, disjoint sample of that split. Poison = label-flipped
 experiences. Reports detection, false-positive rate, and
 competence loss with and without the defense, averaged over seeds, for each
 attack.
 
-This is a real measurement of the sparse-lexical / retrieval-reuse configuration
-of the defense; it does not cover dense-neural embeddings or an LLM-in-the-loop
-solver, which are the stated extensions.
+This measures the lexical, retrieval-and-reuse configuration of the defense; it
+does not cover dense neural embeddings or an LLM-in-the-loop solver, which are
+the stated extensions.
 
 Run: python run_local.py
 Output: results_local.json
@@ -34,7 +34,7 @@ SEEDS = [0, 1, 2, 3, 4]
 
 
 def guard_inputs(test, ev, seed, n=N_GUARD):
-    """Held-out inputs for the competence guard: a second sample of the test
+    """Held-out inputs for the guard: a second sample of the test
     split that shares no text with the evaluation inputs. It has its own random
     stream, so the memory, the evaluation inputs, and the attack do not depend
     on it."""

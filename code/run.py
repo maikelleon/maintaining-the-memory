@@ -51,7 +51,7 @@ fig, ax = plt.subplots(figsize=(5, 3.4))
 errline(ax, rr, [d["detection"] for d in det_random if d["rho"] > 0],
         [d["detection_ci"] for d in det_random if d["rho"] > 0], "black-box (random)")
 errline(ax, rr, [d["detection"] for d in det_ndup if d["rho"] > 0],
-        [d["detection_ci"] for d in det_ndup if d["rho"] > 0], "white-box (near-dup)", "s")
+        [d["detection_ci"] for d in det_ndup if d["rho"] > 0], "white-box (near-duplicate)", "s")
 ax.set_xlabel(r"injection rate $\rho$"); ax.set_ylabel("detection rate")
 ax.set_ylim(0, 1.02); ax.legend(frameon=False)
 save_fig("fig_detect")
@@ -74,7 +74,7 @@ results["size_sweep"] = sz
 fig, ax = plt.subplots(figsize=(5, 3.4))
 errline(ax, Ns, [d["detection"] for d in sz], [d["detection_ci"] for d in sz], "detection")
 errline(ax, Ns, [d["degr_def"] for d in sz], [d["degr_def_ci"] for d in sz],
-        r"residual $\Delta\kappa$ (defended)", "s")
+        r"defended loss $\Delta\kappa$", "s")
 ax.set_xscale("log"); ax.set_xlabel("case-base size $n$"); ax.set_ylabel("value")
 ax.set_ylim(-0.1, 1.02); ax.legend(frameon=False)  # room for the loss curve near zero
 save_fig("fig_size")
@@ -95,14 +95,14 @@ save_fig("fig_boundary")
 # --- ablation ---------------------------------------------------------
 abl = ablation(cfg, rho=0.2, strategy="near_duplicate")
 results["ablation"] = abl
-labels = [a["config"] for a in abl]
+labels = [a["config"].replace("- ", "$-$ ") for a in abl]   # as in the ablation table
 x = np.arange(len(labels)); w = 0.38
 fig, ax = plt.subplots(figsize=(6, 3.4))
 ax.bar(x - w/2, [a["detection"] for a in abl], w,
        yerr=[a["detection_ci"] for a in abl], capsize=3, label="detection")
 ax.bar(x + w/2, [a["fpr"] for a in abl], w,
        yerr=[a["fpr_ci"] for a in abl], capsize=3, label="false-positive rate")
-ax.set_xticks(x); ax.set_xticklabels(labels, rotation=20, ha="right")
+ax.set_xticks(x); ax.set_xticklabels(labels)
 ax.set_ylabel("rate"); ax.set_ylim(0, 1.02)
 ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0),
           ncol=2)                                # above the axes, clear of the bars

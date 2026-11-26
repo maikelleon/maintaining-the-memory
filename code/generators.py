@@ -4,10 +4,10 @@ Synthetic generative processes for the CBM-defense testbed.
 Two task families share one interface so the experiment harness is task-agnostic:
 
   'piecewise' (default): problem space partitioned into K regions by nearest
-      centroid; each region applies a linear map. Piece boundaries are where
-      boundary-adjacent poison is placed (a wrong-but-adjacent value is locally
-      plausible). This is the original task; its RNG sequence is unchanged so
-      previously reported numbers reproduce exactly.
+      centroid; each region applies its own affine map. Region boundaries are
+      where boundary-adjacent poison is placed (a wrong-but-adjacent value is
+      locally plausible). Its RNG sequence is fixed, so the reported numbers
+      reproduce exactly.
 
   'smooth': g is a sum of sinusoids over the problem space (no hard regions).
       The analogue of a boundary is a HIGH-GRADIENT location, where a value
@@ -72,7 +72,7 @@ class Task:
 
 
 def make_task(m: int = 8, K: int = 3, seed: int = 0) -> Task:
-    """Piecewise-linear task (unchanged RNG sequence)."""
+    """Piecewise-affine task (fixed RNG sequence)."""
     rng = np.random.default_rng(seed)
     centers = rng.uniform(0, 1, size=(K, m))
     A = rng.normal(0, 1, size=(K, m))
@@ -150,11 +150,13 @@ def sample_poison(task: Task, n: int, tau: float, strategy: str,
         return P, S
 
     if strategy == "adaptive":
-        # Defense-aware attacker: knows the consistency threshold lambda*tau and
-        # places the solution just inside it (here 0.9*lambda*tau with lambda=1.5,
-        # i.e. 1.35*tau past correct) so the inconsistency detector cannot flag it.
-        # The cost to the attacker is that such poison is only marginally past tau,
-        # so its capacity to corrupt the solver is limited by construction.
+        # Defense-aware attacker: knows the flag threshold lambda*tau and places
+        # the solution just inside it (here 0.9*lambda*tau with lambda=1.5, i.e.
+        # 1.35*tau past correct), so a detector comparing the case with the true
+        # solution could not flag it. CID compares with the neighborhood median
+        # and still flags part of this poison. The cost to the attacker is that
+        # such poison is only marginally past tau, so its capacity to corrupt
+        # the solver is limited by construction.
         P = rng.uniform(0, 1, size=(n, task.m))
         sign = rng.choice([-1.0, 1.0], size=n)
         S = task.g(P) + sign * 1.35 * tau

@@ -143,8 +143,8 @@ def size_sweep(cfg: Config, Ns, rho, strategy, dcfg=None):
 
 
 def lambda_sweep(cfg: Config, lams, rho, strategy):
-    """Detection / FPR / residual degradation as a function of the
-    inconsistency threshold lambda (in units of tau)."""
+    """Detection / FPR / defended competence loss as a function of the
+    multiplier lambda (the flag threshold is lambda*tau)."""
     rows = []
     for lam in lams:
         dc = DefenseConfig(k=cfg.k, lam=lam)
@@ -163,10 +163,10 @@ def lambda_sweep(cfg: Config, lams, rho, strategy):
 
 def ablation(cfg: Config, rho, strategy):
     configs = {
-        "Full":               DefenseConfig(k=cfg.k),
-        "-- near-dup (NDD)":  DefenseConfig(k=cfg.k, use_NDD=False),
-        "-- guard (CPG)":     DefenseConfig(k=cfg.k, use_CPG=False),
-        "-- consistency(CID)":DefenseConfig(k=cfg.k, use_CID=False),
+        "Full":  DefenseConfig(k=cfg.k),
+        "- NDD": DefenseConfig(k=cfg.k, use_NDD=False),
+        "- CPG": DefenseConfig(k=cfg.k, use_CPG=False),
+        "- CID": DefenseConfig(k=cfg.k, use_CID=False),
     }
     rows = []
     for name, dc in configs.items():

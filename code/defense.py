@@ -2,10 +2,10 @@
 Maintenance-layer defense (Algorithm 1 in the paper).
 
 Three toggleable components:
-  CID  consensus inconsistency detection : flag a case whose solution deviates
+  CID  consensus-inconsistency detection : flag a case whose solution deviates
        from its neighborhood median by more than lambda*tau.
-  NDD  near-duplicate divergence detection : flag a case that is a near-duplicate
-       in problem space of a neighbor but divergent in solution space.
+  NDD  near-duplicate detection : flag a case that is a near-duplicate in
+       problem space of a neighbor but divergent in solution space.
   CPG  competence-preserving guard : flagged cases are removed, except those the
        guard reinstates on the evidence of held-out clean guard queries. By
        default a flagged case is reinstated when its own solution answers more
@@ -27,8 +27,8 @@ from sklearn.neighbors import NearestNeighbors
 from competence import neighbor_consensus
 
 
-# Rules of the competence guard. Each one judges a flagged case alone, from
-# three counts taken on the guard queries:
+# Rules of the competence-preserving guard (CPG). Each one judges a flagged
+# case alone, from three counts taken on the guard queries:
 #   r      guard queries that retrieve the case
 #   h      of those, the ones the case's own solution answers within tau
 #   delta  change in the number of solved guard queries that the case brings
@@ -55,13 +55,13 @@ GUARD_RULES = tuple(REMOVAL_RULES) + tuple(REINSTATEMENT_RULES)
 @dataclass
 class DefenseConfig:
     k: int = 5
-    lam: float = 1.5        # inconsistency threshold in units of tau
+    lam: float = 1.5        # multiplier of tau in the flag threshold lam*tau
     dup_quantile: float = 0.05   # "near-duplicate" = nearest-dist below this quantile
     use_CID: bool = True
     use_NDD: bool = True
     use_CPG: bool = True
     consensus_stat: str = "median"   # 'median' (robust) or 'mean'
-    guard: str = "net_coverage"      # rule of the competence guard (GUARD_RULES)
+    guard: str = "net_coverage"      # rule of the guard (GUARD_RULES)
     consensus_k: int = 0             # 0 => use k; else separate neighborhood size
 
 

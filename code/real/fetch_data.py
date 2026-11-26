@@ -1,5 +1,5 @@
 """
-Download the two public corpora used by the deployed-memory evaluation into
+Download the two public corpora used by the corpus evaluation into
 data/, pinned to fixed commits and checked against SHA-256 sums.
 
   Banking77 (Casanueva et al., 2020): PolyAI-LDN/task-specific-datasets

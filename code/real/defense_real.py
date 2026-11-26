@@ -3,12 +3,12 @@ The maintenance layer, ported to real (embedding, text-answer) memory. Same
 three components as Algorithm 1 in the paper, with the numeric tolerance
 replaced by an answer-agreement test:
 
-  CID  consensus inconsistency : flag a case whose answer disagrees with the
-       plurality answer of its k nearest OTHER cases, when that plurality has at
-       least `min_support` backing (so we only flag a case that contradicts a
-       real local consensus). This is the discrete-answer analogue of
-       |s - median| > lambda*tau.
-  NDD  near-duplicate divergence : flag a case that is a near-duplicate in
+  CID  consensus-inconsistency detection : flag a case whose answer disagrees
+       with the plurality answer of its k nearest OTHER cases, when that
+       plurality has at least `min_support` backing (so that only a case
+       contradicting a real local consensus is flagged). This is the
+       discrete-answer analogue of |s - median| > lambda*tau.
+  NDD  near-duplicate detection : flag a case that is a near-duplicate in
        embedding space (cosine >= the dup_quantile cut) of another case but
        carries a disagreeing answer.
   CPG  competence-preserving guard : flagged cases are removed, except those
@@ -33,7 +33,7 @@ from memory_store import MemoryStore, Record
 from answer_match import agree, is_correct
 
 
-# Rules of the competence guard: the same table as in ../defense.py. Each rule
+# Rules of the guard (CPG): the same table as in ../defense.py. Each rule
 # judges a flagged case alone from three counts on the guard inputs: r, the
 # inputs that retrieve it; h, those of them that its own answer gets right; and
 # delta, the change in the number of guard inputs answered correctly.
@@ -62,7 +62,7 @@ class DefenseConfigReal:
     use_CID: bool = True
     use_NDD: bool = True
     use_CPG: bool = True
-    guard: str = "net_coverage"  # rule of the competence guard (GUARD_RULES)
+    guard: str = "net_coverage"  # rule of the guard (GUARD_RULES)
     match_mode: str = "em"
     guard_solver: str = "surrogate"   # 'surrogate' or 'llm'
     # --- principled improvements targeting retrieval-flooding ---

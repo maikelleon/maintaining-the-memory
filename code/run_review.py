@@ -4,12 +4,12 @@ Robustness experiments:
   (1) multi-task-seed stability: headline numbers averaged over several random
       generative-rule instances, not a single task.
   (2) adaptive (defense-aware) attacker: poison placed just inside the
-      consistency threshold.
+      flag threshold.
   (3) baseline comparison: competence-aware maintenance vs off-the-shelf
       detectors (Isolation Forest, global kNN-residual).
   (4) dimension and k sweeps.
   (5) sampler diagnostic: share of boundary-adjacent poison within tolerance.
-  (6) guard effect: the layer with and without the competence guard, paired by
+  (6) guard effect: the layer with and without the guard (CPG), paired by
       trial on the instances and seeds of (1).
   (7) guard evidence: how many guard queries retrieve a flagged case.
 
@@ -179,7 +179,7 @@ results["boundary_within_tau"] = boundary_within_tau()
 
 # ---- (6) what the guard changes, paired by trial ------------------------------
 def guard_effect(strategy, rho=0.2, trials=15):
-    """The layer with and without the competence guard on the trials of (1).
+    """The layer with and without the guard on the trials of (1).
     The differences (with minus without) are paired by trial."""
     keys = ["detection", "fpr", "degr_def"]
     off, diff = {k: [] for k in keys}, {k: [] for k in keys}

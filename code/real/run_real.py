@@ -1,5 +1,5 @@
 """
-End-to-end deployed-memory experiment.
+End-to-end corpus experiment with pluggable backends.
 
 Pipeline (mirrors the synthetic study, on real embeddings/answers):
   1. Load a labeled QA dataset; split into a clean memory and a held-out eval set.
